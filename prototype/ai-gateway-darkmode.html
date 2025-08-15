@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gateway Admin Dashboard - Dark/Light Mode</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Base System */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light Theme Colors */
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --secondary: #8B5CF6;
+            --secondary-light: #A78BFA;
+            --success: #10B981;
+            --success-light: #34D399;
+            --warning: #F59E0B;
+            --warning-light: #FBBF24;
+            --error: #EF4444;
+            --error-light: #F87171;
+            --info: #06B6D4;
+
+            /* Light Theme Surface Colors */
+            --bg-primary: #F9FAFB;
+            --bg-secondary: #F3F4F6;
+            --bg-surface: #FFFFFF;
+            --bg-surface-hover: #F9FAFB;
+            --bg-elevated: #FFFFFF;
+            
+            /* Light Theme Text Colors */
+            --text-primary: #111827;
+            --text-secondary: #374151;
+            --text-tertiary: #6B7280;
+            --text-muted: #9CA3AF;
+            --text-inverse: #FFFFFF;
+            
+            /* Light Theme Border Colors */
+            --border-primary: #E5E7EB;
+            --border-secondary: #D1D5DB;
+            --border-focus: #3B82F6;
+            
+            /* Light Theme Shadow */
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --shadow-light: rgba(0, 0, 0, 0.05);
+
+            /* Typography */
+            --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            
+            /* Spacing */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+            --space-10: 40px;
+            --space-12: 48px;
+            --space-16: 64px;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 var(--shadow-light);
+            --shadow-md: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-light);
+            --shadow-lg: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-light);
+            --shadow-xl: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-light);
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-2xl: 20px;
+            --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-fast: 0.15s ease-out;
+            --transition-normal: 0.2s ease-out;
+            --transition-slow: 0.3s ease-out;
+        }
+
+        /* Dark Theme Colors */
+        [data-theme="dark"] {
+            /* Brand colors remain similar but adjusted for dark backgrounds */
+            --primary: #60A5FA;
+            --primary-dark: #3B82F6;
+            --primary-light: #93C5FD;
+            --secondary: #A78BFA;
+            --secondary-light: #C4B5FD;
+            --success: #34D399;
+            --success-light: #6EE7B7;
+            --warning: #FBBF24;
+            --warning-light: #FCD34D;
+            --error: #F87171;
+            --error-light: #FCA5A5;
+            --info: #22D3EE;
+
+            /* Dark Theme Surface Colors */
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-surface: #1E293B;
+            --bg-surface-hover: #334155;
+            --bg-elevated: #334155;
+            
+            /* Dark Theme Text Colors */
+            --text-primary: #F1F5F9;
+            --text-secondary: #E2E8F0;
+            --text-tertiary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --text-inverse: #0F172A;
+            
+            /* Dark Theme Border Colors */
+            --border-primary: #334155;
+            --border-secondary: #475569;
+            --border-focus: #60A5FA;
+            
+            /* Dark Theme Shadow */
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --shadow-light: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: var(--font-system);
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background var(--transition-normal), color var(--transition-normal);
+        }
+
+        /* Layout Components */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-primary);
+            padding: var(--space-6);
+            padding-bottom: calc(var(--space-6) + 50px);
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 10;
+            transition: all var(--transition-normal);
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+            padding: var(--space-4) var(--space-3);
+            padding-bottom: calc(var(--space-3) + 50px);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: var(--space-8);
+            overflow-y: auto;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            transition: background var(--transition-normal);
+        }
+
+        /* Enhanced Logo */
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-8);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-lg);
+            margin-right: var(--space-4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-inverse);
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            transition: all var(--transition-normal);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .sidebar.collapsed .logo {
+            justify-content: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .sidebar.collapsed .logo-icon {
+            margin-right: 0;
+        }
+
+        .sidebar.collapsed .logo-text {
+            width: 0;
+            opacity: 0;
+            margin-left: 0;
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0));
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            margin-bottom: var(--space-8);
+            transition: all var(--transition-normal);
+        }
+
+        /* Normal state - full theme toggle */
+        .theme-toggle-full {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4);
+            background: var(--bg-surface-hover);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-primary);
+            cursor: pointer;
+        }
+
+        .theme-toggle-full:hover {
+            background: var(--bg-elevated);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-label-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .theme-icon {
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .theme-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--border-secondary);
+            border-radius: var(--radius-full);
+            transition: all var(--transition-normal);
+            flex-shrink: 0;
+        }
+
+        .theme-switch.active {
+            background: var(--primary);
+        }
+
+        .theme-switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-surface);
+            border-radius: 50%;
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-tertiary);
+        }
+
+        .theme-switch.active .theme-switch-thumb {
+            transform: translateX(20px);
+            color: var(--primary);
+        }
+
+        /* Collapsed state - simple icon button */
+        .theme-toggle-simple {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-surface-hover);
+            border: 1px solid var(--border-primary);
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-toggle-simple:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-toggle-simple:hover .simple-theme-icon {
+            color: var(--text-inverse);
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .simple-theme-icon {
+            font-size: 18px;
+            color: var(--primary);
+            transition: all var(--transition-normal);
+        }
+
+        /* Collapsed state styles */
+        .sidebar.collapsed .theme-toggle-full {
+            display: none;
+        }
+
+        .sidebar.collapsed .theme-toggle-simple {
+            display: flex;
+        }
+
+        /* Enhanced Navigation */
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-2);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: var(--space-4) var(--space-5);
+            border-radius: var(--radius-lg);
+            text-decoration: none;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: var(--space-4);
+            margin-bottom: var(--space-3);
+        }
+
+        .nav-link-text {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .sidebar.collapsed .nav-link-text {
+            width: 0;
+            opacity: 0;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform var(--transition-normal);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-secondary);
+            transform: translateX(2px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--text-inverse);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-link.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: var(--space-4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all var(--transition-normal);
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed .nav-icon {
+            margin-right: 0;
+            font-size: 18px;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: absolute;
+            bottom: var(--space-6);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--bg-surface-hover), var(--bg-surface));
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-normal);
+            z-index: 20;
+        }
+
+        .sidebar.collapsed .sidebar-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateX(-50%) translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-toggle i {
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all var(--transition-normal);
+        }
+
+        .sidebar-toggle:hover i,
+        .sidebar.collapsed .sidebar-toggle i {
+            color: var(--text-inverse);
+        }
+
+        .sidebar.collapsed .sidebar-toggle i {
+            transform: rotate(180deg);
+            font-size: 14px;
+        }
+
+        .sidebar-toggle:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        /* Tooltip for collapsed items */
+        .sidebar.collapsed .theme-toggle-simple:hover::after {
+            content: 'Toggle Theme';
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-primary);
+            margin-left: var(--space-3);
+            z-index: 1000;
+            animation: tooltipFadeIn 0.15s ease-out;
+        }
+
+        /* Tooltip for collapsed nav items */
+        .nav-item {
+            position: relative;
+        }
+
+        .sidebar.collapsed .nav-item:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-primary);
+            margin-left: var(--space-3);
+            z-index: 1000;
+            animation: tooltipFadeIn 0.15s ease-out;
+        }
+
+        @keyframes tooltipFadeIn {
+            from { opacity: 0; transform: translateY(-50%) translateX(-10px); }
+            to { opacity: 1; transform: translateY(-50%) translateX(0); }
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+            animation: fadeIn var(--transition-slow);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enhanced Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-10);
+            padding-bottom: var(--space-6);
+            border-bottom: 1px solid var(--border-primary);
+            transition: border-color var(--transition-normal);
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all var(--transition-normal);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--space-4);
+        }
+
+        /* Enhanced Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-lg);
+            font-weight: 500;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            min-height: 40px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .btn:hover::before {
+            opacity: 1;
+        }
+
+        .btn i {
+            margin-right: var(--space-2);
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--text-inverse);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--border-secondary);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error), #DC2626);
+            color: var(--text-inverse);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #DC2626, var(--error));
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), var(--success-light));
+            color: var(--text-inverse);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), var(--warning-light));
+            color: var(--text-inverse);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-sm {
+            padding: var(--space-2) var(--space-4);
+            font-size: 12px;
+            min-height: 32px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+        }
+
+        .btn-icon i {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Enhanced Cards */
+        .card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-primary);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            padding: var(--space-8);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--bg-surface-hover), var(--bg-surface));
+            transition: all var(--transition-normal);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            transition: color var(--transition-normal);
+        }
+
+        .card-title i {
+            margin-right: var(--space-3);
+            color: var(--primary);
+        }
+
+        .card-body {
+            padding: var(--space-8);
+            background: var(--bg-surface);
+            transition: background var(--transition-normal);
+        }
+
+        /* Enhanced Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: var(--space-8);
+            margin-bottom: var(--space-12);
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            padding: var(--space-8);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-primary);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color var(--transition-normal);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-inverse);
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .stat-icon::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0));
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: var(--space-3);
+            line-height: 1;
+            transition: color var(--transition-normal);
+        }
+
+        .stat-change {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-change i {
+            margin-right: var(--space-2);
+            font-size: 12px;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--error);
+        }
+
+        /* Enhanced Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-lg);
+            background: var(--bg-surface);
+            transition: background var(--transition-normal);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            text-align: left;
+            padding: var(--space-5);
+            border-bottom: 1px solid var(--border-primary);
+            transition: border-color var(--transition-normal);
+        }
+
+        .table th {
+            background: var(--bg-surface-hover);
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all var(--transition-normal);
+        }
+
+        .table td {
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: color var(--transition-normal);
+        }
+
+        .table tr {
+            transition: all var(--transition-fast);
+        }
+
+        .table tr:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        /* Enhanced Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge i {
+            margin-right: var(--space-2);
+            font-size: 10px;
+        }
+
+        .status-active {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .status-inactive {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .status-warning {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        /* Enhanced Health Indicator */
+        .health-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .health-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .health-dot::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .health-healthy {
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+        }
+
+        .health-warning {
+            background: var(--warning);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        }
+
+        .health-error {
+            background: var(--error);
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+        }
+
+        /* Enhanced Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: modalFadeIn var(--transition-normal);
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-surface);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 520px;
+            margin: var(--space-6);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn var(--transition-normal);
+            border: 1px solid var(--border-primary);
+            transition: all var(--transition-normal);
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-20px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: var(--space-8);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--bg-surface-hover), var(--bg-surface));
+            transition: all var(--transition-normal);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            transition: color var(--transition-normal);
+        }
+
+        .modal-title i {
+            margin-right: var(--space-3);
+            color: var(--primary);
+        }
+
+        .modal-body {
+            padding: var(--space-8);
+            background: var(--bg-surface);
+            transition: background var(--transition-normal);
+        }
+
+        .modal-footer {
+            padding: var(--space-8);
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-4);
+            background: var(--bg-surface-hover);
+            transition: all var(--transition-normal);
+        }
+
+        /* Enhanced Form Elements */
+        .form-group {
+            margin-bottom: var(--space-8);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-3);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: color var(--transition-normal);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-4) var(--space-5);
+            border: 2px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            transition: all var(--transition-normal);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-help {
+            margin-top: var(--space-3);
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            transition: color var(--transition-normal);
+        }
+
+        .form-help i {
+            margin-right: var(--space-2);
+            color: var(--info);
+        }
+
+        /* API Key display */
+        .api-key-display {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: var(--bg-surface-hover);
+            padding: var(--space-4);
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            word-break: break-all;
+            border: 1px solid var(--border-primary);
+            position: relative;
+            color: var(--text-secondary);
+            transition: all var(--transition-normal);
+        }
+
+        .api-key-display::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        }
+
+        /* Enhanced Usage stats */
+        .usage-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--border-primary);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            position: relative;
+            transition: background var(--transition-normal);
+        }
+
+        .usage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: width var(--transition-slow);
+            border-radius: var(--radius-full);
+            position: relative;
+        }
+
+        .usage-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0));
+            border-radius: var(--radius-full);
+        }
+
+        /* Enhanced Notifications */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            color: var(--text-inverse);
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideIn var(--transition-slow);
+            max-width: 400px;
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .notification i {
+            margin-right: var(--space-3);
+            font-size: 16px;
+        }
+
+        .notification-success { 
+            background: linear-gradient(135deg, var(--success), var(--success-light));
+        }
+        .notification-error { 
+            background: linear-gradient(135deg, var(--error), var(--error-light));
+        }
+        .notification-warning { 
+            background: linear-gradient(135deg, var(--warning), var(--warning-light));
+        }
+        .notification-info { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%) scale(0.9); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        /* Chart Placeholder */
+        .chart-placeholder {
+            height: 320px;
+            background: linear-gradient(135deg, var(--bg-surface-hover), var(--bg-surface));
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            border: 2px dashed var(--border-secondary);
+            position: relative;
+            transition: all var(--transition-normal);
+        }
+
+        .chart-placeholder i {
+            font-size: 48px;
+            margin-bottom: var(--space-4);
+            color: var(--primary);
+            opacity: 0.5;
+        }
+
+        /* Enhanced Responsive */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-primary);
+            }
+
+            .sidebar.collapsed {
+                width: 100%;
+                height: 80px;
+                overflow: visible;
+                display: flex;
+                align-items: center;
+                padding: var(--space-4) var(--space-6);
+            }
+
+            .sidebar.collapsed .logo {
+                margin-bottom: 0;
+                margin-right: var(--space-6);
+            }
+
+            .sidebar.collapsed .theme-toggle {
+                margin-bottom: 0;
+                margin-right: var(--space-4);
+            }
+
+            .sidebar.collapsed .theme-toggle-simple {
+                width: 36px;
+                height: 36px;
+            }
+
+            .sidebar.collapsed .theme-toggle-simple .simple-theme-icon {
+                font-size: 16px;
+            }
+
+            .sidebar.collapsed .nav-menu {
+                display: flex;
+                gap: var(--space-3);
+                margin: 0;
+            }
+
+            .sidebar.collapsed .nav-item {
+                margin-bottom: 0;
+            }
+
+            .sidebar.collapsed .nav-item:hover::after {
+                display: none;
+            }
+
+            .sidebar-toggle {
+                bottom: var(--space-4);
+                left: 50%;
+                transform: translateX(-50%);
+                position: fixed;
+                z-index: 1000;
+            }
+
+            .sidebar.collapsed .sidebar-toggle {
+                bottom: var(--space-4);
+                left: var(--space-4);
+                transform: none;
+            }
+
+            .main-content {
+                padding: var(--space-6);
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: var(--space-4);
+                align-items: flex-start;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                padding: var(--space-4);
+            }
+
+            .card-header,
+            .card-body {
+                padding: var(--space-6);
+            }
+
+            .stat-card {
+                padding: var(--space-6);
+            }
+
+            .modal {
+                margin: var(--space-4);
+            }
+
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: var(--space-6);
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Utility Classes */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- Sidebar Toggle Button -->
+            <div class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            
+            <div class="logo">
+                <div class="logo-icon">AG</div>
+                <span class="logo-text">AI Gateway</span>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <div class="theme-toggle">
+                <!-- Full theme toggle for normal state -->
+                <div class="theme-toggle-full" onclick="toggleTheme()">
+                    <div class="theme-label-wrapper">
+                        <i class="theme-icon fas fa-palette"></i>
+                        <span class="theme-text" id="theme-label">Light Mode</span>
+                    </div>
+                    <div class="theme-switch" id="theme-switch">
+                        <div class="theme-switch-thumb">
+                            <i class="fas fa-sun" id="theme-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simple theme toggle for collapsed state -->
+                <div class="theme-toggle-simple theme-light" onclick="toggleTheme()">
+                    <i class="simple-theme-icon fas fa-sun"></i>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item" data-tooltip="Sites Management">
+                        <a class="nav-link" data-page="sites">
+                            <div class="nav-icon"><i class="fas fa-server"></i></div>
+                            <span class="nav-link-text">Sites Management</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tooltip="Analytics">
+                        <a class="nav-link" data-page="analytics">
+                            <div class="nav-icon"><i class="fas fa-chart-line"></i></div>
+                            <span class="nav-link-text">Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tooltip="API Keys">
+                        <a class="nav-link" data-page="apikeys">
+                            <div class="nav-icon"><i class="fas fa-key"></i></div>
+                            <span class="nav-link-text">API Keys</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tooltip="Settings">
+                        <a class="nav-link" data-page="settings">
+                            <div class="nav-icon"><i class="fas fa-cog"></i></div>
+                            <span class="nav-link-text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sites Management Page -->
+            <div class="page" id="sites-page">
+                <div class="header">
+                    <h1 class="page-title">Sites Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="refreshAllSites()">
+                            <i class="fas fa-sync-alt"></i> Refresh All
+                        </button>
+                        <button class="btn btn-primary" onclick="showAddSiteModal()">
+                            <i class="fas fa-plus"></i> Add New Site
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Overview Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Sites</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="total-sites">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +2 this month
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Active Sites</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--success), var(--success-light));">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="active-sites">0</div>
+                        <div class="stat-change positive" id="uptime-stat">
+                            <i class="fas fa-arrow-up"></i> 83.3% uptime
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Sites with Issues</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning-light));">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="sites-issues">0</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-exclamation-circle"></i> Needs attention
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Avg Response Time</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--secondary), var(--secondary-light));">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="avg-response">0ms</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-down"></i> -15ms improved
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sites Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-list"></i> Registered Sites
+                        </h2>
+                        <div style="display: flex; gap: var(--space-3);">
+                            <button class="btn btn-secondary btn-sm">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="btn btn-secondary btn-sm">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-info-circle"></i> Site Details</th>
+                                    <th><i class="fas fa-toggle-on"></i> Status</th>
+                                    <th><i class="fas fa-heartbeat"></i> Health</th>
+                                    <th><i class="fas fa-key"></i> API Key</th>
+                                    <th><i class="fas fa-clock"></i> Last Checked</th>
+                                    <th><i class="fas fa-stopwatch"></i> Response Time</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sites-table-body">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page" id="analytics-page">
+                <div class="header">
+                    <h1 class="page-title">Analytics Dashboard</h1>
+                    <div class="header-actions">
+                        <select class="btn btn-secondary" style="border: 1px solid var(--border-primary);">
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                            <option>Last 90 days</option>
+                        </select>
+                        <button class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Requests (24h)</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="total-requests-24h">8,247</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +12.5% vs yesterday
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Success Rate</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--success), var(--success-light));">
+                                <i class="fas fa-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="success-rate">97.8%</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +0.3% vs yesterday
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Avg Response Time</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--secondary), var(--secondary-light));">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="analytics-avg-response">245ms</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-down"></i> -15ms faster
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Error Rate</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning-light));">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="error-rate">2.2%</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-up"></i> +0.1% vs yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-line"></i> Request Volume (Last 7 Days)
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-area"></i>
+                            <div>
+                                <strong>Interactive Chart Placeholder</strong><br>
+                                Peak: 9,241 requests (Monday)<br>
+                                Low: 6,892 requests (Sunday)<br>
+                                <em>Chart.js or similar library integration ready</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Keys Page -->
+            <div class="page" id="apikeys-page">
+                <div class="header">
+                    <h1 class="page-title">API Key Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="copyIntegrationGuide()">
+                            <i class="fas fa-copy"></i> Copy Integration Guide
+                        </button>
+                        <button class="btn btn-primary" onclick="showGenerateKeyModal()">
+                            <i class="fas fa-plus"></i> Generate New Key
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Key Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total API Keys</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark));">
+                                <i class="fas fa-key"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="total-keys">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +3 this month
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Active Keys</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--success), var(--success-light));">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="active-keys">0</div>
+                        <div class="stat-change" id="enabled-percent">87.5% enabled</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Requests (24h)</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--secondary), var(--secondary-light));">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="total-requests-keys">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +12.5% vs yesterday
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Most Active Key</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning-light));">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="most-active-key">0</div>
+                        <div class="stat-change">requests today</div>
+                    </div>
+                </div>
+
+                <!-- API Keys Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-list"></i> API Keys
+                        </h2>
+                        <div style="display: flex; gap: var(--space-3);">
+                            <select class="btn btn-secondary btn-sm" style="border: 1px solid var(--border-primary);">
+                                <option>All Keys</option>
+                                <option>Active Only</option>
+                                <option>Inactive Only</option>
+                            </select>
+                            <button class="btn btn-secondary btn-sm">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-info-circle"></i> Key Details</th>
+                                    <th><i class="fas fa-toggle-on"></i> Status</th>
+                                    <th><i class="fas fa-chart-bar"></i> Usage (24h)</th>
+                                    <th><i class="fas fa-database"></i> Usage (Total)</th>
+                                    <th><i class="fas fa-calendar"></i> Created</th>
+                                    <th><i class="fas fa-clock"></i> Last Used</th>
+                                    <th><i class="fas fa-cogs"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apikeys-table-body">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="header">
+                    <h1 class="page-title">Settings</h1>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-cog"></i> System Configuration
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-tools"></i>
+                            <div>
+                                <strong>Settings Panel</strong><br>
+                                Configuration options coming soon!<br>
+                                <em>Health check intervals, notifications, API limits, etc.</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Site Modal -->
+    <div class="modal-overlay" id="add-site-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-plus-circle"></i> Add New AI Site
+                </h2>
+                <button class="btn btn-secondary btn-sm btn-icon" onclick="hideAddSiteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="add-site-form">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i> Site Name *
+                        </label>
+                        <input type="text" name="siteName" class="form-input" placeholder="e.g., CharityAI Platform" required>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> A friendly name to identify this AI site
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-link"></i> API Base URL *
+                        </label>
+                        <input type="url" name="apiUrl" class="form-input" placeholder="https://api.example.org" required>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> The base URL for the AI site's API endpoints
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-key"></i> API Key *
+                        </label>
+                        <input type="password" name="apiKey" class="form-input" placeholder="Enter the site's API key" required>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> API key provided by the charitable AI site for authentication
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-heartbeat"></i> Health Check Endpoint
+                        </label>
+                        <input type="text" name="healthEndpoint" class="form-input" placeholder="/health" value="/health">
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> Endpoint used to monitor site availability (relative to base URL)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-clock"></i> Check Interval (minutes)
+                        </label>
+                        <select name="checkInterval" class="form-input">
+                            <option value="1">1 minute</option>
+                            <option value="5" selected>5 minutes</option>
+                            <option value="10">10 minutes</option>
+                            <option value="15">15 minutes</option>
+                            <option value="30">30 minutes</option>
+                        </select>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> How frequently to check site health
+                        </div>
+                    </div>
+
+                    <div style="margin-top: var(--space-8); padding: var(--space-6); background: var(--bg-surface-hover); border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: var(--space-3); color: var(--text-secondary); display: flex; align-items: center;">
+                            <i class="fas fa-clipboard-check" style="margin-right: var(--space-2); color: var(--primary);"></i>
+                            Before Adding This Site
+                        </h3>
+                        <ul style="font-size: 13px; color: var(--text-muted); margin-left: var(--space-6); line-height: 1.6;">
+                            <li>Verify the API key is valid and has appropriate permissions</li>
+                            <li>Ensure the health check endpoint returns a 200 status code</li>
+                            <li>Confirm the site supports the required AI model endpoints</li>
+                            <li>Test the base URL is accessible from your gateway server</li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideAddSiteModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" onclick="addNewSite(event)">
+                    <i class="fas fa-check"></i> Test & Add Site
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate API Key Modal -->
+    <div class="modal-overlay" id="generate-key-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-key"></i> Generate New API Key
+                </h2>
+                <button class="btn btn-secondary btn-sm btn-icon" onclick="hideGenerateKeyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="generate-key-form">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i> Key Name *
+                        </label>
+                        <input type="text" name="keyName" class="form-input" placeholder="e.g., Production App Key" required>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> A descriptive name for this API key
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-layer-group"></i> Key Type
+                        </label>
+                        <select name="keyType" class="form-input">
+                            <option value="production">Production</option>
+                            <option value="development">Development</option>
+                            <option value="testing">Testing</option>
+                            <option value="mobile">Mobile</option>
+                        </select>
+                        <div class="form-help">
+                            <i class="fas fa-info-circle"></i> The environment this key will be used for
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideGenerateKeyModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-primary" onclick="generateNewApiKey(event)">
+                    <i class="fas fa-plus"></i> Generate Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentPage = 'sites';
+        let currentTheme = 'light';
+        let sidebarCollapsed = false;
+        let sites = [
+            {
+                id: 1,
+                name: 'CharityAI Central',
+                url: 'https://api.charityai.org',
+                apiKey: 'sk-abc123...',
+                status: 'active',
+                health: 'healthy',
+                responseTime: '187ms',
+                lastChecked: new Date(Date.now() - 2 * 60 * 1000),
+                isValid: true
+            },
+            {
+                id: 2,
+                name: 'GoodAI Hub',
+                url: 'https://api.goodai.org',
+                apiKey: 'sk-def456...',
+                status: 'active',
+                health: 'healthy',
+                responseTime: '203ms',
+                lastChecked: new Date(Date.now() - 1 * 60 * 1000),
+                isValid: true
+            },
+            {
+                id: 3,
+                name: 'OpenCharity AI',
+                url: 'https://api.opencharity.ai',
+                apiKey: 'sk-ghi789...',
+                status: 'active',
+                health: 'warning',
+                responseTime: '1,247ms',
+                lastChecked: new Date(Date.now() - 3 * 60 * 1000),
+                isValid: true
+            },
+            {
+                id: 4,
+                name: 'AI4Good Platform',
+                url: 'https://api.ai4good.net',
+                apiKey: 'sk-jkl012...',
+                status: 'inactive',
+                health: 'error',
+                responseTime: 'Timeout',
+                lastChecked: new Date(Date.now() - 15 * 60 * 1000),
+                isValid: false
+            }
+        ];
+
+        let apiKeys = [
+            {
+                id: 'key_001',
+                name: 'Production App Key',
+                key: 'ag_prod_k8x9w2m7n3q5r1p6',
+                status: 'active',
+                usage24h: 2831,
+                usageTotal: 245739,
+                created: new Date('2024-01-15'),
+                lastUsed: new Date(Date.now() - 2 * 60 * 1000)
+            },
+            {
+                id: 'key_002',
+                name: 'Development Testing',
+                key: 'ag_dev_h7j4k9l2m8n5q3p1',
+                status: 'active',
+                usage24h: 1247,
+                usageTotal: 89432,
+                created: new Date('2024-02-03'),
+                lastUsed: new Date(Date.now() - 5 * 60 * 1000)
+            },
+            {
+                id: 'key_003',
+                name: 'Mobile App Beta',
+                key: 'ag_mobile_x3c6v9b2n4m7q8k5',
+                status: 'active',
+                usage24h: 892,
+                usageTotal: 23671,
+                created: new Date('2024-03-10'),
+                lastUsed: new Date(Date.now() - 12 * 60 * 1000)
+            },
+            {
+                id: 'key_004',
+                name: 'Legacy Integration',
+                key: 'ag_legacy_p9r2t5w8q1e4y7u3',
+                status: 'inactive',
+                usage24h: 0,
+                usageTotal: 156293,
+                created: new Date('2023-12-08'),
+                lastUsed: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+            }
+        ];
+
+        let nextSiteId = 5;
+        let nextKeyId = 5;
+
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('ai-gateway-theme') || 'light';
+            const savedSidebarState = localStorage.getItem('ai-gateway-sidebar-collapsed') === 'true';
+            setTheme(savedTheme);
+            setSidebarState(savedSidebarState);
+        }
+
+        function setSidebarState(collapsed) {
+            sidebarCollapsed = collapsed;
+            const sidebar = document.getElementById('sidebar');
+            
+            if (collapsed) {
+                sidebar.classList.add('collapsed');
+            } else {
+                sidebar.classList.remove('collapsed');
+            }
+            
+            localStorage.setItem('ai-gateway-sidebar-collapsed', collapsed);
+        }
+
+        function toggleSidebar() {
+            setSidebarState(!sidebarCollapsed);
+            
+            showNotification(
+                `Sidebar ${sidebarCollapsed ? 'collapsed' : 'expanded'}! 📐`,
+                'info'
+            );
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            
+            const themeSwitch = document.getElementById('theme-switch');
+            const themeIcon = document.getElementById('theme-icon');
+            const themeLabel = document.getElementById('theme-label');
+            const simpleToggle = document.querySelector('.theme-toggle-simple');
+            const simpleIcon = document.querySelector('.simple-theme-icon');
+            
+            if (theme === 'dark') {
+                // Update full toggle
+                themeSwitch.classList.add('active');
+                themeIcon.className = 'fas fa-moon';
+                themeLabel.textContent = 'Dark Mode';
+                
+                // Update simple toggle
+                simpleToggle.className = 'theme-toggle-simple theme-dark';
+                simpleIcon.className = 'simple-theme-icon fas fa-moon';
+            } else {
+                // Update full toggle
+                themeSwitch.classList.remove('active');
+                themeIcon.className = 'fas fa-sun';
+                themeLabel.textContent = 'Light Mode';
+                
+                // Update simple toggle
+                simpleToggle.className = 'theme-toggle-simple theme-light';
+                simpleIcon.className = 'simple-theme-icon fas fa-sun';
+            }
+            
+            localStorage.setItem('ai-gateway-theme', theme);
+        }
+
+        function toggleTheme() {
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+            
+            showNotification(
+                `Switched to ${newTheme === 'dark' ? 'Dark' : 'Light'} Mode! 🎨`,
+                'info'
+            );
+        }
+
+        // Utility Functions
+        function formatDate(date) {
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return `${diff} seconds ago`;
+            if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+            return `${Math.floor(diff / 86400)} days ago`;
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function generateApiKey(prefix = 'ag_new') {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let result = prefix + '_';
+            for (let i = 0; i < 16; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // Navigation Functions
+        function showPage(page) {
+            currentPage = page;
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(pageEl => {
+                pageEl.classList.remove('active');
+            });
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected page and update nav
+            const targetPage = document.getElementById(page + '-page');
+            const targetNav = document.querySelector(`[data-page="${page}"]`);
+            
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            if (targetNav) {
+                targetNav.classList.add('active');
+            }
+            
+            // Load page-specific data
+            switch(page) {
+                case 'sites':
+                    renderSitesTable();
+                    break;
+                case 'analytics':
+                    updateAnalyticsData();
+                    break;
+                case 'apikeys':
+                    renderApiKeysTable();
+                    break;
+            }
+        }
+
+        // Sites Management Functions
+        function renderSitesTable() {
+            const tbody = document.getElementById('sites-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = sites.map(site => `
+                <tr>
+                    <td>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">${site.name}</div>
+                            <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center;">
+                                <i class="fas fa-link" style="margin-right: 6px;"></i>${site.url}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge status-${site.status === 'active' ? 'active' : site.status === 'inactive' ? 'inactive' : 'warning'}">
+                            <i class="fas fa-${site.status === 'active' ? 'check' : site.status === 'inactive' ? 'times' : 'exclamation'}"></i>
+                            ${site.status.charAt(0).toUpperCase() + site.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="health-indicator">
+                            <div class="health-dot health-${site.health === 'healthy' ? 'healthy' : site.health === 'warning' ? 'warning' : 'error'}"></div>
+                            <span style="font-size: 12px; font-weight: 500;">${site.health.charAt(0).toUpperCase() + site.health.slice(1)}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-size: 12px; color: ${site.isValid ? 'var(--success)' : 'var(--error)'}; display: flex; align-items: center;">
+                            <i class="fas fa-${site.isValid ? 'check-circle' : 'times-circle'}" style="margin-right: 6px;"></i>
+                            ${site.isValid ? 'Valid' : 'Invalid'}
+                        </span>
+                    </td>
+                    <td style="font-size: 12px; color: var(--text-tertiary);">
+                        <i class="fas fa-clock" style="margin-right: 6px; color: var(--text-muted);"></i>
+                        ${formatDate(site.lastChecked)}
+                    </td>
+                    <td style="font-size: 12px; font-weight: 500;">${site.responseTime}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="editSite(${site.id})" title="Edit Site">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-sm btn-icon" onclick="refreshSite(${site.id})" title="Refresh Status">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm btn-icon" onclick="deleteSite(${site.id})" title="Delete Site">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            updateSitesStats();
+        }
+
+        function updateSitesStats() {
+            const totalSites = sites.length;
+            const activeSites = sites.filter(s => s.status === 'active' && s.health !== 'error').length;
+            const issuesCount = sites.filter(s => s.health === 'warning' || s.health === 'error').length;
+            const validResponseTimes = sites.filter(s => s.responseTime !== 'Timeout')
+                .map(s => parseInt(s.responseTime.replace(/[^\d]/g, '')))
+                .filter(t => !isNaN(t));
+            const avgResponseTime = validResponseTimes.length > 0 
+                ? validResponseTimes.reduce((a, b) => a + b) / validResponseTimes.length 
+                : 0;
+
+            document.getElementById('total-sites').textContent = totalSites;
+            document.getElementById('active-sites').textContent = activeSites;
+            document.getElementById('sites-issues').textContent = issuesCount;
+            document.getElementById('avg-response').textContent = Math.round(avgResponseTime) + 'ms';
+            
+            const uptime = totalSites > 0 ? ((activeSites / totalSites) * 100).toFixed(1) : 0;
+            document.getElementById('uptime-stat').innerHTML = `<i class="fas fa-arrow-up"></i> ${uptime}% uptime`;
+        }
+
+        function showAddSiteModal() {
+            document.getElementById('add-site-modal').classList.add('show');
+        }
+
+        function hideAddSiteModal() {
+            document.getElementById('add-site-modal').classList.remove('show');
+            document.getElementById('add-site-form').reset();
+        }
+
+        function addNewSite(event) {
+            event.preventDefault();
+            const btn = event.target;
+            const originalContent = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const formData = new FormData(document.getElementById('add-site-form'));
+                
+                const newSite = {
+                    id: nextSiteId++,
+                    name: formData.get('siteName'),
+                    url: formData.get('apiUrl'),
+                    apiKey: formData.get('apiKey'),
+                    status: 'active',
+                    health: 'healthy',
+                    responseTime: Math.floor(Math.random() * 300 + 150) + 'ms',
+                    lastChecked: new Date(),
+                    isValid: true
+                };
+                
+                sites.push(newSite);
+                renderSitesTable();
+                hideAddSiteModal();
+                showNotification(`Site "${newSite.name}" added successfully!`, 'success');
+                
+                // Reset button
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        function deleteSite(id) {
+            const site = sites.find(s => s.id === id);
+            if (site && confirm(`Are you sure you want to delete "${site.name}"?`)) {
+                sites = sites.filter(s => s.id !== id);
+                renderSitesTable();
+                showNotification(`Site "${site.name}" deleted successfully!`, 'success');
+            }
+        }
+
+        function refreshSite(id) {
+            const site = sites.find(s => s.id === id);
+            if (site) {
+                site.lastChecked = new Date();
+                site.responseTime = Math.floor(Math.random() * 500 + 100) + 'ms';
+                // Randomly update health
+                const healthOptions = ['healthy', 'healthy', 'healthy', 'warning', 'error'];
+                site.health = healthOptions[Math.floor(Math.random() * healthOptions.length)];
+                site.status = site.health === 'error' ? 'inactive' : 'active';
+                site.isValid = site.health !== 'error';
+                renderSitesTable();
+                showNotification(`${site.name} refreshed!`, 'info');
+            }
+        }
+
+        function refreshAllSites() {
+            sites.forEach(site => {
+                site.lastChecked = new Date();
+                site.responseTime = Math.floor(Math.random() * 500 + 100) + 'ms';
+                const healthOptions = ['healthy', 'healthy', 'healthy', 'warning', 'error'];
+                site.health = healthOptions[Math.floor(Math.random() * healthOptions.length)];
+                site.status = site.health === 'error' ? 'inactive' : 'active';
+                site.isValid = site.health !== 'error';
+            });
+            renderSitesTable();
+            showNotification('All sites refreshed!', 'success');
+        }
+
+        function editSite(id) {
+            const site = sites.find(s => s.id === id);
+            if (site) {
+                showNotification(`Edit functionality for ${site.name} - Coming soon!`, 'info');
+            }
+        }
+
+        // API Keys Management Functions
+        function renderApiKeysTable() {
+            const tbody = document.getElementById('apikeys-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = apiKeys.map(key => {
+                const usagePercentage = Math.min((key.usage24h / 3500) * 100, 100);
+                
+                return `
+                    <tr>
+                        <td>
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-2);">${key.name}</div>
+                                <div class="api-key-display">${key.key}</div>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: var(--space-2);">
+                                    <i class="fas fa-fingerprint" style="margin-right: 4px;"></i>ID: ${key.id}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-${key.status === 'active' ? 'active' : 'inactive'}">
+                                <i class="fas fa-${key.status === 'active' ? 'check' : 'times'}"></i>
+                                ${key.status.charAt(0).toUpperCase() + key.status.slice(1)}
+                            </span>
+                        </td>
+                        <td>
+                            <div>
+                                <div style="font-weight: 600; font-size: 14px; margin-bottom: var(--space-2);">${formatNumber(key.usage24h)}</div>
+                                <div class="usage-bar">
+                                    <div class="usage-fill" style="width: ${usagePercentage}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size: 14px; font-weight: 500;">${formatNumber(key.usageTotal)}</td>
+                        <td style="font-size: 12px; color: var(--text-tertiary);">
+                            <i class="fas fa-calendar" style="margin-right: 6px; color: var(--text-muted);"></i>
+                            ${key.created.toLocaleDateString()}
+                        </td>
+                        <td style="font-size: 12px; color: var(--text-tertiary);">
+                            <i class="fas fa-clock" style="margin-right: 6px; color: var(--text-muted);"></i>
+                            ${formatDate(key.lastUsed)}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-secondary btn-sm btn-icon" onclick="viewKeyStats('${key.id}')" title="View Statistics">
+                                    <i class="fas fa-chart-bar"></i>
+                                </button>
+                                <button class="btn btn-secondary btn-sm btn-icon" onclick="editApiKey('${key.id}')" title="Edit Key">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-${key.status === 'active' ? 'warning' : 'success'} btn-sm btn-icon" onclick="toggleApiKey('${key.id}')" title="${key.status === 'active' ? 'Disable' : 'Enable'} Key">
+                                    <i class="fas fa-${key.status === 'active' ? 'pause' : 'play'}"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm btn-icon" onclick="deleteApiKey('${key.id}')" title="Delete Key">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateApiKeyStats();
+        }
+
+        function updateApiKeyStats() {
+            const totalKeys = apiKeys.length;
+            const activeKeys = apiKeys.filter(k => k.status === 'active').length;
+            const totalRequests = apiKeys.reduce((sum, k) => sum + k.usage24h, 0);
+            const mostActiveKey = Math.max(...apiKeys.map(k => k.usage24h));
+
+            document.getElementById('total-keys').textContent = totalKeys;
+            document.getElementById('active-keys').textContent = activeKeys;
+            document.getElementById('total-requests-keys').textContent = formatNumber(totalRequests);
+            document.getElementById('most-active-key').textContent = formatNumber(mostActiveKey);
+            
+            const enabledPercent = totalKeys > 0 ? ((activeKeys / totalKeys) * 100).toFixed(1) : 0;
+            document.getElementById('enabled-percent').textContent = `${enabledPercent}% enabled`;
+        }
+
+        function showGenerateKeyModal() {
+            document.getElementById('generate-key-modal').classList.add('show');
+        }
+
+        function hideGenerateKeyModal() {
+            document.getElementById('generate-key-modal').classList.remove('show');
+            document.getElementById('generate-key-form').reset();
+        }
+
+        function generateNewApiKey(event) {
+            event.preventDefault();
+            const btn = event.target;
+            const originalContent = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const formData = new FormData(document.getElementById('generate-key-form'));
+                const keyName = formData.get('keyName');
+                const keyType = formData.get('keyType');
+                
+                if (keyName) {
+                    const newKey = {
+                        id: 'key_' + String(nextKeyId++).padStart(3, '0'),
+                        name: keyName,
+                        key: generateApiKey(`ag_${keyType}`),
+                        status: 'active',
+                        usage24h: 0,
+                        usageTotal: 0,
+                        created: new Date(),
+                        lastUsed: new Date()
+                    };
+                    
+                    apiKeys.push(newKey);
+                    renderApiKeysTable();
+                    hideGenerateKeyModal();
+                    showNotification(`New API key "${keyName}" generated successfully!`, 'success');
+                }
+                
+                // Reset button
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        function toggleApiKey(id) {
+            const key = apiKeys.find(k => k.id === id);
+            if (key) {
+                key.status = key.status === 'active' ? 'inactive' : 'active';
+                renderApiKeysTable();
+                showNotification(`API key ${key.status === 'active' ? 'enabled' : 'disabled'}!`, 'success');
+            }
+        }
+
+        function deleteApiKey(id) {
+            const key = apiKeys.find(k => k.id === id);
+            if (key && confirm(`Are you sure you want to delete API key "${key.name}"? This action cannot be undone.`)) {
+                apiKeys = apiKeys.filter(k => k.id !== id);
+                renderApiKeysTable();
+                showNotification(`API key "${key.name}" deleted successfully!`, 'success');
+            }
+        }
+
+        function editApiKey(id) {
+            const key = apiKeys.find(k => k.id === id);
+            if (key) {
+                const newName = prompt('Enter new name for the API key:', key.name);
+                if (newName && newName !== key.name) {
+                    key.name = newName;
+                    renderApiKeysTable();
+                    showNotification('API key updated successfully!', 'success');
+                }
+            }
+        }
+
+        function viewKeyStats(id) {
+            const key = apiKeys.find(k => k.id === id);
+            if (key) {
+                showNotification(`Stats for ${key.name}: ${formatNumber(key.usage24h)} requests today, ${formatNumber(key.usageTotal)} total`, 'info');
+            }
+        }
+
+        function copyIntegrationGuide() {
+            const guide = `# AI Gateway Integration Guide
+
+## Base URL
+https://your-gateway.com/v1
+
+## Authentication
+Include your API key in the Authorization header:
+Authorization: Bearer YOUR_API_KEY
+
+## Example Request
+\`\`\`bash
+curl -X POST https://your-gateway.com/v1/chat/completions \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-3.5-turbo",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'
+\`\`\`
+
+## Supported Endpoints
+- POST /v1/chat/completions
+- POST /v1/completions
+- GET /v1/models
+
+## Rate Limits
+- 1000 requests per minute
+- 50,000 requests per day
+
+## Support
+Contact: support@ai-gateway.com`;
+
+            navigator.clipboard.writeText(guide).then(() => {
+                showNotification('Integration guide copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy integration guide', 'error');
+            });
+        }
+
+        // Analytics Functions
+        function updateAnalyticsData() {
+            // Simulate some real-time analytics data
+            const requests24h = Math.floor(Math.random() * 2000 + 7000);
+            const successRate = (95 + Math.random() * 4).toFixed(1);
+            const avgResponse = Math.floor(Math.random() * 100 + 200);
+            const errorRate = (100 - parseFloat(successRate)).toFixed(1);
+
+            document.getElementById('total-requests-24h').textContent = formatNumber(requests24h);
+            document.getElementById('success-rate').textContent = successRate + '%';
+            document.getElementById('analytics-avg-response').textContent = avgResponse + 'ms';
+            document.getElementById('error-rate').textContent = errorRate + '%';
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            
+            const icon = {
+                'success': 'check-circle',
+                'error': 'exclamation-circle',
+                'warning': 'exclamation-triangle',
+                'info': 'info-circle'
+            }[type] || 'info-circle';
+            
+            notification.innerHTML = `<i class="fas fa-${icon}"></i>${message}`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Real-time Data Simulation
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                // Update last checked times and response times
+                sites.forEach(site => {
+                    if (Math.random() < 0.3) { // 30% chance per update
+                        site.lastChecked = new Date();
+                        if (site.health !== 'error') {
+                            site.responseTime = Math.floor(Math.random() * 400 + 100) + 'ms';
+                        }
+                    }
+                });
+                
+                // Update API key usage
+                apiKeys.forEach(key => {
+                    if (key.status === 'active' && Math.random() < 0.5) {
+                        const increment = Math.floor(Math.random() * 5 + 1);
+                        key.usage24h += increment;
+                        key.usageTotal += increment;
+                        key.lastUsed = new Date();
+                    }
+                });
+                
+                // Re-render current page
+                if (currentPage === 'sites') {
+                    renderSitesTable();
+                } else if (currentPage === 'apikeys') {
+                    renderApiKeysTable();
+                } else if (currentPage === 'analytics') {
+                    updateAnalyticsData();
+                }
+            }, 30000); // Update every 30 seconds
+        }
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize theme
+            initializeTheme();
+            
+            // Set up navigation event listeners
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('[data-page]') || e.target.closest('[data-page]')) {
+                    e.preventDefault();
+                    const pageElement = e.target.matches('[data-page]') ? e.target : e.target.closest('[data-page]');
+                    showPage(pageElement.dataset.page);
+                }
+                
+                // Close modals when clicking overlay
+                if (e.target.classList.contains('modal-overlay')) {
+                    e.target.classList.remove('show');
+                }
+            });
+            
+            // Initialize first page
+            showPage('sites');
+            
+            // Start real-time updates
+            startRealTimeUpdates();
+            
+            // Welcome message
+            setTimeout(() => {
+                showNotification(`Welcome to AI Gateway Admin Dashboard! ${currentTheme === 'dark' ? '🌙' : '☀️'}`, 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
